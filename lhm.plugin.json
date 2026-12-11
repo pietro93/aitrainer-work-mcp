@@ -5,7 +5,7 @@
   "description": "Search open AI training and AI evaluation jobs across 20+ platforms, matched to your background, with pay, eligible countries and interview prep.",
   "homepage": "https://aitrainer.work/open-data#mcp",
   "icon": "https://raw.githubusercontent.com/pietro93/aitrainer-work-mcp/main/icon.png",
-  "identifier": "pietro93-aitrainer-work-mcp",
+  "identifier": "aitrainer-work",
   "name": "aitrainer.work",
   "prompts": [],
   "resources": [
