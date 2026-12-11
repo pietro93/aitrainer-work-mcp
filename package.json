@@ -1,0 +1,26 @@
+{
+  "name": "aitrainer-work-mcp",
+  "displayName": "aitrainer.work",
+  "version": "1.2.0",
+  "description": "Search open AI training and AI evaluation jobs across 20+ platforms, matched to your background, with pay, eligible countries and interview prep.",
+  "homepage": "https://aitrainer.work/open-data#mcp",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/pietro93/aitrainer-work-mcp.git"
+  },
+  "author": {
+    "name": "aitrainer.work",
+    "url": "https://aitrainer.work"
+  },
+  "license": "MIT",
+  "private": true,
+  "keywords": [
+    "jobs",
+    "ai-training",
+    "remote-work",
+    "careers",
+    "rlhf",
+    "mcp",
+    "mcp-server"
+  ]
+}

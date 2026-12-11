@@ -1,0 +1,549 @@
+{
+  "author": "aitrainer.work",
+  "authorUrl": "https://aitrainer.work",
+  "cloudEndpoint": "https://aitrainer.work/mcp",
+  "description": "Search open AI training and AI evaluation jobs across 20+ platforms, matched to your background, with pay, eligible countries and interview prep.",
+  "homepage": "https://aitrainer.work/open-data#mcp",
+  "icon": "https://raw.githubusercontent.com/pietro93/aitrainer-work-mcp/main/icon.png",
+  "identifier": "pietro93-aitrainer-work-mcp",
+  "name": "aitrainer.work",
+  "prompts": [],
+  "resources": [
+    {
+      "uri": "ui://widget/job-cards-v3.html",
+      "name": "job-cards",
+      "title": "AI training job cards",
+      "description": "Cards for open AI training roles: platform, title, pay and a link to the role page.",
+      "mimeType": "text/html;profile=mcp-app",
+      "_meta": {
+        "ui": {
+          "prefersBorder": false,
+          "csp": {
+            "connectDomains": [],
+            "resourceDomains": []
+          }
+        },
+        "openai/widgetDescription": "Shows matching AI training roles as cards with pay and a link to each role page.",
+        "openai/widgetPrefersBorder": false,
+        "openai/widgetCSP": {
+          "connect_domains": [],
+          "resource_domains": []
+        }
+      }
+    }
+  ],
+  "tags": [
+    "jobs",
+    "ai-training",
+    "remote-work",
+    "careers",
+    "rlhf"
+  ],
+  "tools": [
+    {
+      "name": "match_jobs_to_profile",
+      "title": "Match AI training jobs to a profile",
+      "description": "Rank open AI training and AI evaluation roles for one person by their profession, skills, languages, country and minimum hourly pay (USD). Use when the user describes their own background, e.g. \"I am a nurse in Canada\". Returns up to 10 roles, highest match first, each with the reasons it fits. Nothing about the person is stored.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": "string",
+            "description": "Profession or main background, e.g. \"registered nurse\", \"Python developer\", \"corporate lawyer\"."
+          },
+          "skills": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 10,
+            "description": "Specific skills or specialties, e.g. [\"cardiology\", \"ICU\"]."
+          },
+          "languages": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 6,
+            "description": "Languages the person speaks fluently, in English, e.g. [\"English\", \"Spanish\"]."
+          },
+          "country": {
+            "type": "string",
+            "description": "Country the person lives in (English name). Only roles open to it are returned."
+          },
+          "min_hourly_pay": {
+            "type": "number",
+            "description": "Lowest acceptable hourly pay in USD."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10,
+            "description": "Matches to return, default 6."
+          }
+        },
+        "required": [
+          "role"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "total_matching": {
+            "type": "integer"
+          },
+          "returned": {
+            "type": "integer"
+          },
+          "browse_all": {
+            "type": "string"
+          },
+          "jobs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string"
+                },
+                "platform": {
+                  "type": "string"
+                },
+                "platform_name": {
+                  "type": "string"
+                },
+                "slug": {
+                  "type": "string"
+                },
+                "pay": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Pay as the listing states it. Text ending in \"(estimate, not stated in the listing)\" is our estimate; \"(platform range, not this role's rate)\" is the range the platform posts for all its projects."
+                },
+                "url": {
+                  "type": "string",
+                  "description": "The role page on aitrainer.work, with the full listing and the application link."
+                },
+                "match_reasons": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "title",
+                "platform",
+                "platform_name",
+                "slug",
+                "pay",
+                "url"
+              ]
+            }
+          },
+          "attribution": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "total_matching",
+          "returned",
+          "browse_all",
+          "jobs",
+          "attribution"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "ui": {
+          "resourceUri": "ui://widget/job-cards-v3.html"
+        },
+        "openai/outputTemplate": "ui://widget/job-cards-v3.html",
+        "openai/toolInvocation/invoking": "Searching open roles",
+        "openai/toolInvocation/invoked": "Search done"
+      }
+    },
+    {
+      "name": "search_jobs",
+      "title": "Search AI training jobs",
+      "description": "Search open AI training / AI evaluation roles (RLHF, model rating, expert data work) across 20+ platforms by keyword and filters. Returns title, platform, pay, eligible countries and the aitrainer.work page for each role, most relevant first (newest first when there is no keyword). Every keyword must appear in the role, so use one to three words.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Words to match in the title or description, e.g. \"physics\", \"Spanish\", \"lawyer\"."
+          },
+          "platform": {
+            "type": "string",
+            "description": "Platform key, e.g. mercor, micro1, outlier, handshake, turing, mindrift. See list_platforms."
+          },
+          "domain": {
+            "type": "string",
+            "enum": [
+              "Generalist",
+              "Languages",
+              "STEM",
+              "Software Engineering",
+              "Business",
+              "Healthcare",
+              "Data Science",
+              "Legal",
+              "Writing",
+              "Finance",
+              "Voice Acting",
+              "Design",
+              "QA Testing",
+              "Humanities",
+              "Mathematics",
+              "Accounting",
+              "Psychology",
+              "Creative",
+              "IT & Systems"
+            ],
+            "description": "Field of work."
+          },
+          "country": {
+            "type": "string",
+            "description": "Only roles open to this country (English name, e.g. \"India\", \"United States\")."
+          },
+          "min_hourly_pay": {
+            "type": "number",
+            "description": "Minimum hourly pay in USD (hourly roles only)."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 25,
+            "description": "Results to return, default 10."
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "total_matching": {
+            "type": "integer"
+          },
+          "returned": {
+            "type": "integer"
+          },
+          "browse_all": {
+            "type": "string"
+          },
+          "jobs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string"
+                },
+                "platform": {
+                  "type": "string"
+                },
+                "platform_name": {
+                  "type": "string"
+                },
+                "slug": {
+                  "type": "string"
+                },
+                "pay": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Pay as the listing states it. Text ending in \"(estimate, not stated in the listing)\" is our estimate; \"(platform range, not this role's rate)\" is the range the platform posts for all its projects."
+                },
+                "url": {
+                  "type": "string",
+                  "description": "The role page on aitrainer.work, with the full listing and the application link."
+                },
+                "match_reasons": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "title",
+                "platform",
+                "platform_name",
+                "slug",
+                "pay",
+                "url"
+              ]
+            }
+          },
+          "attribution": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "total_matching",
+          "returned",
+          "browse_all",
+          "jobs",
+          "attribution"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "ui": {
+          "resourceUri": "ui://widget/job-cards-v3.html"
+        },
+        "openai/outputTemplate": "ui://widget/job-cards-v3.html",
+        "openai/toolInvocation/invoking": "Searching open roles",
+        "openai/toolInvocation/invoked": "Search done"
+      }
+    },
+    {
+      "name": "get_job",
+      "title": "Get one AI training job",
+      "description": "Full details of one role: description, requirements, pay and its source, hours, interview, countries.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "platform": {
+            "type": "string",
+            "description": "Platform key from search_jobs results."
+          },
+          "slug": {
+            "type": "string",
+            "description": "Job slug from search_jobs results."
+          }
+        },
+        "required": [
+          "platform",
+          "slug"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "platform": {
+            "type": "string"
+          },
+          "platform_name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "pay": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Pay as the listing states it. Text ending in \"(estimate, not stated in the listing)\" is our estimate; \"(platform range, not this role's rate)\" is the range the platform posts for all its projects."
+          },
+          "url": {
+            "type": "string",
+            "description": "The role page on aitrainer.work, with the full listing and the application link."
+          },
+          "match_reasons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "open": {
+            "type": "boolean"
+          },
+          "attribution": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "platform",
+          "platform_name",
+          "slug",
+          "pay",
+          "url",
+          "open",
+          "attribution"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_interview_prep",
+      "title": "Prepare for an AI training interview",
+      "description": "How a platform hires (steps, interview format, aitrainer.work guides) and practice questions with strong-answer outlines for a role. Use to explain what an interview involves or to run a mock interview. Practice questions are aitrainer.work's own, not a platform's real interview questions.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "platform": {
+            "type": "string",
+            "description": "Platform name or key, e.g. \"micro1\", \"Mercor\", \"Alignerr\"."
+          },
+          "role": {
+            "type": "string",
+            "description": "Role or profession to practice for, e.g. \"data engineer\", \"nurse practitioner\"."
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "platform": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "role": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "how_to_use": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "platform",
+          "role",
+          "how_to_use"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_platforms",
+      "title": "List AI training platforms",
+      "description": "Platforms we track, with open role counts, median hourly pay, payout speed and availability.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "as_of": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "platforms": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "platform": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "platform",
+                "name",
+                "url"
+              ]
+            }
+          },
+          "attribution": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "platforms",
+          "attribution"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_pay_stats",
+      "title": "AI training pay and hiring stats",
+      "description": "Market pay for AI training work (median and quartiles of hourly rates stated in listings, by platform) and hiring outcomes from the latest monthly AI Training Pay Index.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "as_of": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "market": {
+            "type": "object"
+          },
+          "pay_index": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "methodology": {
+            "type": "string"
+          },
+          "attribution": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "market",
+          "methodology",
+          "attribution"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    }
+  ],
+  "version": "1.2.0"
+}
