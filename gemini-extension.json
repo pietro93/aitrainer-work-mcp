@@ -1,0 +1,10 @@
+{
+  "name": "aitrainer-work",
+  "version": "1.2.0",
+  "description": "Search open AI training and AI evaluation jobs across 20+ platforms, matched to your background, with pay, eligible countries and interview prep.",
+  "mcpServers": {
+    "aitrainer-work": {
+      "httpUrl": "https://aitrainer.work/mcp"
+    }
+  }
+}
